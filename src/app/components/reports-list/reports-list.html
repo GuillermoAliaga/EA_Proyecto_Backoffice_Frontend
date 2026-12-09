@@ -62,80 +62,84 @@
 @if (loading()) {
   <p class="muted">Cargando reportes...</p>
 } @else {
-  <table>
-    <thead>
-      <tr>
-        <th>
-          <input
-            type="checkbox"
-            aria-label="Seleccionar todos los reportes de esta página"
-            [checked]="isAllSelected()"
-            (change)="toggleSelectAll($event)"
-          />
-        </th>
-        <th [attr.aria-sort]="sortBy() === 'targetType' ? (sortOrder() === 'asc' ? 'ascending' : 'descending') : 'none'">
-          <button type="button" class="sort-button" (click)="sort('targetType')">Tipo ↕</button>
-        </th>
-        <th>Objetivo</th>
-        <th [attr.aria-sort]="sortBy() === 'reason' ? (sortOrder() === 'asc' ? 'ascending' : 'descending') : 'none'">
-          <button type="button" class="sort-button" (click)="sort('reason')">Motivo ↕</button>
-        </th>
-        <th>Descripción</th>
-        <th [attr.aria-sort]="sortBy() === 'createdAt' ? (sortOrder() === 'asc' ? 'ascending' : 'descending') : 'none'">
-          <button type="button" class="sort-button" (click)="sort('createdAt')">Fecha ↕</button>
-        </th>
-        <th>Estado</th>
-        <th>Registro</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (report of reports(); track report._id) {
+  <div class="table-wrapper">
+    <table class="reports-table">
+      <thead>
         <tr>
-          <td>
+          <th class="col-check">
             <input
               type="checkbox"
-              [attr.aria-label]="'Seleccionar reporte ' + report.reason"
-              [checked]="selectedIds().has(report._id)"
-              (change)="toggleSelected(report._id, $event)"
+              aria-label="Seleccionar todos los reportes de esta página"
+              [checked]="isAllSelected()"
+              (change)="toggleSelectAll($event)"
             />
-          </td>
-          <td>{{ report.targetType }}</td>
-          <td>{{ targetId(report) }}</td>
-          <td>{{ report.reason }}</td>
-          <td>{{ report.description }}</td>
-          <td>{{ report.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
-          <td>{{ report.status }}</td>
-          <td>
-            <span class="status" [class.inactive]="report.deletedAt != null">
-              {{ report.deletedAt != null ? 'Eliminado' : 'Activo' }}
-            </span>
-          </td>
-          <td class="actions">
-            <a class="button secondary" [routerLink]="['/reports', report._id, 'edit']">Revisar</a>
-            @if (!report.deleted) {
+          </th>
+          <th [attr.aria-sort]="sortBy() === 'targetType' ? (sortOrder() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button type="button" class="sort-button" (click)="sort('targetType')">Tipo ↕</button>
+          </th>
+          <th>Nombre</th>
+          <th>ID Objetivo</th>
+          <th [attr.aria-sort]="sortBy() === 'reason' ? (sortOrder() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button type="button" class="sort-button" (click)="sort('reason')">Motivo ↕</button>
+          </th>
+          <th>Descripción</th>
+          <th [attr.aria-sort]="sortBy() === 'createdAt' ? (sortOrder() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button type="button" class="sort-button" (click)="sort('createdAt')">Fecha ↕</button>
+          </th>
+          <th>Estado</th>
+          <th>Registro</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (report of reports(); track report._id) {
+          <tr>
+            <td class="col-check">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Seleccionar reporte ' + report.reason"
+                [checked]="selectedIds().has(report._id)"
+                (change)="toggleSelected(report._id, $event)"
+              />
+            </td>
+            <td><span class="badge-type">{{ report.targetType }}</span></td>
+            <td class="target-name" [title]="targetName(report)">{{ targetName(report) | truncate: 20 }}</td>
+            <td class="mono-id" [title]="targetId(report)">{{ targetId(report) | truncate: 6 : '...' : true }}</td>
+            <td>{{ report.reason }}</td>
+            <td class="description-cell" [title]="report.description">{{ report.description | truncate: 22 }}</td>
+            <td class="nowrap">{{ report.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
+            <td>{{ report.status }}</td>
+            <td>
+              <span class="status" [class.inactive]="report.deleted">
+                {{ report.deleted ? 'Eliminado' : 'Activo' }}
+              </span>
+            </td>
+            <td class="actions">
+              <a class="button secondary" [routerLink]="['/reports', report._id, 'edit']">Revisar</a>
+              @if (!report.deleted) {
+                <button
+                  type="button"
+                  class="danger"
+                  (click)="requestDelete([report._id], false)"
+                >
+                  Archivar
+                </button>
+              }
               <button
                 type="button"
                 class="danger"
-                (click)="requestDelete([report._id], false)"
+                (click)="requestDelete([report._id], true)"
               >
-                Archivar
+                Eliminar
               </button>
-            }
-            <button
-              type="button"
-              class="danger"
-              (click)="requestDelete([report._id], true)"
-            >
-              Eliminar
-            </button>
-          </td>
-        </tr>
-      } @empty {
-        <tr><td class="empty" colspan="9">No hay reportes para mostrar.</td></tr>
-      }
-    </tbody>
-  </table>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td class="empty" colspan="10">No hay reportes para mostrar.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
 
   <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="onPageChange($event)" />
 }

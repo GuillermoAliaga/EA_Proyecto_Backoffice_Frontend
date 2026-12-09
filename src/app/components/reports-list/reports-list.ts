@@ -10,13 +10,14 @@ import { ReportService } from '../../services/report.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { ConfirmModal } from '../confirm-modal/confirm-modal';
 import { Pagination } from '../pagination/pagination';
+import { TruncatePipe } from '../../pipes/truncate-pipe';
 
 const PAGE_SIZE = 10;
 
 // Esta pantalla obtiene del servidor los reportes que se muestran en la tabla.
 @Component({
   selector: 'app-reports-list',
-  imports: [DatePipe, FormsModule, RouterLink, ConfirmModal, Pagination],
+  imports: [DatePipe, FormsModule, RouterLink, ConfirmModal, Pagination, TruncatePipe],
   templateUrl: './reports-list.html',
   styleUrl: './reports-list.css',
 })
@@ -177,6 +178,14 @@ export class ReportsList implements OnInit {
 
   targetId(report: Report): string {
     // La API puede devolver el identificador como texto o como objeto relacionado.
+    if (!report.targetId) return '';
     return typeof report.targetId === 'string' ? report.targetId : report.targetId._id;
+  }
+
+  targetName(report: Report): string {
+    if (!report.targetId || typeof report.targetId === 'string') {
+      return 'No disponible';
+    }
+    return report.targetId.title || report.targetId.name || 'Sin nombre';
   }
 }
