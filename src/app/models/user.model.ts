@@ -1,5 +1,6 @@
 // Un usuario puede entrar en la aplicación y tener uno de estos roles.
 export type UserRole = 'USER' | 'ADMIN' | 'STORE_HOST';
+export type StoreHostStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 // Datos de usuario que devuelve la API, sin incluir la contraseña.
 export interface User {
@@ -7,6 +8,8 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  storeHostStatus?: StoreHostStatus;
+  storeRequestNote?: string | null;
   deleted?: boolean;
   isBanned?: boolean;
   avatarUrl?: string;

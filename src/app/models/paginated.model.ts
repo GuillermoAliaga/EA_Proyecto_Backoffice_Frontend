@@ -7,6 +7,7 @@ export interface PageParams {
   search?: string;
   showDeleted?: boolean;
   role?: string;
+  storeHostStatus?: string;
   status?: string;
   category?: string;
   subcategory?: string;
