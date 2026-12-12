@@ -21,6 +21,52 @@
   color: #455a64;
 }
 
+.role-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.status.pending-store {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.actions-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.actions-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+td.actions .actions-row button + button {
+  margin-left: 0;
+}
+
+.approve-btn {
+  border-color: #15803d;
+  background: #15803d;
+  color: #fff;
+}
+
+.approve-btn:hover:not(:disabled) {
+  border-color: #166534;
+  background: #166534;
+  box-shadow: 0 4px 12px rgb(21 128 61 / 20%);
+}
+
 .inline-filter {
   display: flex;
   align-items: center;

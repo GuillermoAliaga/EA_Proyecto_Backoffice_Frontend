@@ -34,6 +34,8 @@ export class UsersList implements OnInit {
   sortBy = signal('createdAt');
   sortOrder = signal<'asc' | 'desc'>('desc');
   showDeleted = signal(false);
+  onlyPendingStores = signal(false);
+  reviewingId = signal<string | null>(null);
   selectedIds = signal<Set<string>>(new Set());
   pendingDelete = signal<{ ids: string[]; permanent: boolean } | null>(null);
 
@@ -53,6 +55,7 @@ export class UsersList implements OnInit {
         sortOrder: this.sortOrder(),
         search: this.search(),
         showDeleted: this.showDeleted(),
+        storeHostStatus: this.onlyPendingStores() ? 'pending' : undefined,
       })
       .subscribe({
         next: (response) => {
@@ -99,6 +102,12 @@ export class UsersList implements OnInit {
 
   onDeletedFilterChange(showDeleted: boolean): void {
     this.showDeleted.set(showDeleted);
+    this.page.set(1);
+    this.loadUsers();
+  }
+
+  onPendingStoresFilterChange(onlyPending: boolean): void {
+    this.onlyPendingStores.set(onlyPending);
     this.page.set(1);
     this.loadUsers();
   }
@@ -171,6 +180,22 @@ export class UsersList implements OnInit {
     this.userService.restoreUser(user._id).subscribe({
       next: () => this.loadUsers(),
       error: (err: HttpErrorResponse) => this.error.set(apiErrorMessage(err)),
+    });
+  }
+
+  reviewStoreHost(user: User, action: 'approve' | 'reject'): void {
+    if (this.reviewingId()) return;
+    this.error.set('');
+    this.reviewingId.set(user._id);
+    this.userService.reviewStoreHost(user._id, action).subscribe({
+      next: () => {
+        this.reviewingId.set(null);
+        this.loadUsers();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.error.set(apiErrorMessage(err));
+        this.reviewingId.set(null);
+      },
     });
   }
 }

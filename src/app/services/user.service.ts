@@ -44,6 +44,10 @@ export class UserService {
     return this.http.patch<{ user: User }>(`${this.apiUrl}/${id}/restore`, {});
   }
 
+  reviewStoreHost(id: string, action: 'approve' | 'reject'): Observable<{ user: User }> {
+    return this.http.patch<{ user: User }>(`${this.apiUrl}/${id}/store-host`, { action });
+  }
+
   bulkSoftDeleteUsers(ids: string[]): Observable<void> {
     return this.http.patch<void>(`${this.apiUrl}/bulk-soft-delete`, { ids });
   }

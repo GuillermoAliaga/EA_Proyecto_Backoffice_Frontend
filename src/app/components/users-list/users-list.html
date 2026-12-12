@@ -20,6 +20,14 @@
     />
     Mostrar eliminados
   </label>
+  <label class="inline-filter">
+    <input
+      type="checkbox"
+      [ngModel]="onlyPendingStores()"
+      (ngModelChange)="onPendingStoresFilterChange($event)"
+    />
+    Solicitudes de tienda pendientes
+  </label>
 </div>
 
 @if (selectedIds().size > 0) {
@@ -86,32 +94,65 @@
           </td>
           <td>{{ user.name }}</td>
           <td>{{ user.email }}</td>
-          <td>{{ user.role }}</td>
+          <td>
+            <div class="role-cell">
+              <span>{{ user.role }}</span>
+              @if (user.storeHostStatus === 'pending') {
+                <span class="status pending-store" [title]="user.storeRequestNote || 'Solicitud pendiente de tienda'">
+                  Pendiente tienda
+                </span>
+              }
+            </div>
+          </td>
           <td>
             <span class="status" [class.inactive]="user.deletedAt != null">
               {{ user.deletedAt != null ? 'Eliminado' : user.isBanned ? 'Bloqueado' : 'Activo' }}
             </span>
           </td>
           <td class="actions">
-            <a class="button secondary" [routerLink]="['/users', user._id, 'edit']">Editar</a>
-            @if (user.deleted) {
-              <button type="button" class="secondary" (click)="restoreUser(user)">Restaurar</button>
-            } @else {
-              <button
-                type="button"
-                class="danger"
-                (click)="requestDelete([user._id], false)"
-              >
-                Archivar
-              </button>
-            }
-            <button
-              type="button"
-              class="danger"
-              (click)="requestDelete([user._id], true)"
-            >
-              Eliminar
-            </button>
+            <div class="actions-stack">
+              @if (user.storeHostStatus === 'pending' && !user.deleted) {
+                <div class="actions-row">
+                  <button
+                    type="button"
+                    class="approve-btn"
+                    [disabled]="reviewingId() === user._id"
+                    (click)="reviewStoreHost(user, 'approve')"
+                  >
+                    Aprobar tienda
+                  </button>
+                  <button
+                    type="button"
+                    class="danger"
+                    [disabled]="reviewingId() === user._id"
+                    (click)="reviewStoreHost(user, 'reject')"
+                  >
+                    Rechazar
+                  </button>
+                </div>
+              }
+              <div class="actions-row">
+                <a class="button" [routerLink]="['/users', user._id, 'edit']">Editar</a>
+                @if (user.deleted) {
+                  <button type="button" class="secondary" (click)="restoreUser(user)">Restaurar</button>
+                } @else {
+                  <button
+                    type="button"
+                    class="danger"
+                    (click)="requestDelete([user._id], false)"
+                  >
+                    Archivar
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="danger"
+                  (click)="requestDelete([user._id], true)"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </div>
           </td>
         </tr>
       } @empty {
